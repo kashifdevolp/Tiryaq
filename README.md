@@ -87,8 +87,8 @@ tests/          unit and integration
 
 | Check | Result |
 |---|---|
-| Version 1.0 engine after its restructure | **Not yet run end to end.** The tests run in GitHub Actions on every push |
-| Earlier version: 24,000 sales with three faults | Healed, 0 differences from a full rebuild and from an answer computed without Spark |
+| 24,000 sales with three faults, `tiryaq demo` | Healed, 0 differences from a full rebuild and from an answer computed without Spark |
+| Automated tests | Run in GitHub Actions on every push |
 | Earlier version: heal killed midway, then resumed | 0 differences |
 | Earlier version: Kafka 3.9 consumer killed midway | All 24,043 rows arrived once |
 | Databricks bundle files | Pass the official CLI schema. **Never run on a real workspace** |
