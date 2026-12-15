@@ -1,25 +1,18 @@
 """Local Spark session. On Databricks the platform supplies `spark` and this module is not used."""
 import os
-import shutil
-import subprocess
 import sys
 
 KAFKA = "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3"
 
 
-def _ensure_java():
-    if os.environ.get("JAVA_HOME"):
-        return
-    java = shutil.which("java")
-    # macOS ships a /usr/bin/java stub that exists but fails, so run it rather than trust it.
-    if java and subprocess.run([java, "-version"], capture_output=True, check=False).returncode == 0:
-        return
+def _use_bundled_java():
+    """Spark 3.5 does not start on recent Java versions, so do not trust whichever one is installed."""
     import jdk4py
     os.environ["JAVA_HOME"] = str(jdk4py.JAVA_HOME)
 
 
 def local_spark(app="tiryaq", shuffle=8, memory="4g", kafka=False):
-    _ensure_java()
+    _use_bundled_java()
     os.environ["PYSPARK_PYTHON"] = sys.executable      # workers must match the driver
     from delta import configure_spark_with_delta_pip
     from pyspark.sql import SparkSession
