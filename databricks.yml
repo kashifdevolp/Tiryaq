@@ -1,0 +1,25 @@
+# Databricks Asset Bundle. See docs/DATABRICKS.md.
+bundle:
+  name: tiryaq
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the tables
+    default: workspace
+  prefix:
+    description: Schemas are named <prefix>bronze, <prefix>silver and so on
+    default: tiryaq_
+
+artifacts:
+  wheel:
+    type: whl
+    build: python -m build --wheel
+    path: .
+
+targets:
+  dev:
+    mode: development
+    default: true

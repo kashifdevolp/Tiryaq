@@ -1,0 +1,32 @@
+[project]
+name = "tiryaq"
+version = "1.0.0"
+description = "Find bad data, repair only the rows it touched, and prove the result"
+requires-python = ">=3.12"
+dependencies = []   # Databricks supplies Spark and Delta. Locally, install the `local` extra.
+
+[project.optional-dependencies]
+local = ["pyspark==3.5.3", "delta-spark==3.2.1", "jdk4py>=17,<18", "setuptools"]
+dev = ["pytest", "ruff", "build"]
+web = ["fastapi", "uvicorn"]
+
+[project.scripts]
+tiryaq = "tiryaq.cli:main"
+tiryaq-job = "tiryaq.platforms.databricks:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint.per-file-ignores]
+"src/tiryaq/app/api.py" = ["B008", "BLE001"]    # FastAPI's Depends idiom, and the outermost error boundaries
+"src/tiryaq/app/live.py" = ["BLE001"]

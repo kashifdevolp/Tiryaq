@@ -1,0 +1,68 @@
+# Load new data and look for problems. Paused until you turn the schedule on.
+resources:
+  jobs:
+    tiryaq_pipeline:
+      name: tiryaq-pipeline
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 0/30 * * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      environments: &environments
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: setup
+          environment_key: default
+          python_wheel_task:
+            package_name: tiryaq
+            entry_point: tiryaq-job
+            parameters: [setup, --catalog, "${var.catalog}", --prefix, "${var.prefix}"]
+        - task_key: fence_check
+          depends_on: [{task_key: setup}]
+          environment_key: default
+          python_wheel_task:
+            package_name: tiryaq
+            entry_point: tiryaq-job
+            parameters: [fence-check, --catalog, "${var.catalog}", --prefix, "${var.prefix}"]
+        - task_key: load
+          depends_on: [{task_key: fence_check}]
+          environment_key: default
+          python_wheel_task:
+            package_name: tiryaq
+            entry_point: tiryaq-job
+            parameters: [load, --catalog, "${var.catalog}", --prefix, "${var.prefix}"]
+        - task_key: detect
+          depends_on: [{task_key: load}]
+          environment_key: default
+          python_wheel_task:
+            package_name: tiryaq
+            entry_point: tiryaq-job
+            parameters: [detect, --catalog, "${var.catalog}", --prefix, "${var.prefix}"]
+
+    # Nightly: compact the tables, then compare them with a full rebuild.
+    tiryaq_prove:
+      name: tiryaq-prove
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      environments: *environments
+      tasks:
+        - task_key: optimize
+          environment_key: default
+          python_wheel_task:
+            package_name: tiryaq
+            entry_point: tiryaq-job
+            parameters: [optimize, --catalog, "${var.catalog}", --prefix, "${var.prefix}"]
+        - task_key: prove
+          depends_on: [{task_key: optimize}]
+          environment_key: default
+          python_wheel_task:
+            package_name: tiryaq
+            entry_point: tiryaq-job
+            parameters: [prove, --catalog, "${var.catalog}", --prefix, "${var.prefix}"]

@@ -1,0 +1,5 @@
+# Kafka for local use: docker compose up -d
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    ports: ["127.0.0.1:9092:9092"]

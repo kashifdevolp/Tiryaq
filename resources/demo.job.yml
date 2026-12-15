@@ -1,0 +1,44 @@
+# The whole story in one run, in its own schemas. Start here.
+resources:
+  jobs:
+    tiryaq_demo:
+      name: tiryaq-demo
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: demo
+          environment_key: default
+          python_wheel_task:
+            package_name: tiryaq
+            entry_point: tiryaq-job
+            parameters: [demo, --catalog, "${var.catalog}", --prefix, "${var.prefix}"]
+
+    # Lands the sample sales and their repairs for the main pipeline. Run once, after setup.
+    tiryaq_sample_data:
+      name: tiryaq-sample-data
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: setup
+          environment_key: default
+          python_wheel_task:
+            package_name: tiryaq
+            entry_point: tiryaq-job
+            parameters: [setup, --catalog, "${var.catalog}", --prefix, "${var.prefix}"]
+        - task_key: sample_data
+          depends_on: [{task_key: setup}]
+          environment_key: default
+          python_wheel_task:
+            package_name: tiryaq
+            entry_point: tiryaq-job
+            parameters: [sample-data, --catalog, "${var.catalog}", --prefix, "${var.prefix}"]
